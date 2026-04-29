@@ -1,0 +1,37 @@
+name: circular_board
+description: 回覧板アプリ
+
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  sdk: '>=3.2.0 <4.0.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_localizations:
+    sdk: flutter
+
+  # 状態管理
+  flutter_riverpod: ^2.5.1
+
+  # HTTP クライアント
+  dio: ^5.4.1
+
+  # トークンの安全な保存
+  flutter_secure_storage: ^9.0.0
+
+  # ルーティング
+  go_router: ^13.2.0
+
+  # 設定の永続化（シニアモードなど）
+  shared_preferences: ^2.2.3
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^3.0.0
+
+flutter:
+  uses-material-design: true

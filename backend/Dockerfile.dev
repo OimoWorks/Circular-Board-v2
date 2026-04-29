@@ -1,0 +1,11 @@
+FROM golang:1.21-alpine
+
+RUN apk add --no-cache git
+RUN go install github.com/air-verse/air@latest
+
+WORKDIR /app
+
+EXPOSE 8080
+
+# go.sumが存在しない場合は go mod tidy で生成してから起動
+CMD ["sh", "-c", "[ -f go.sum ] || go mod tidy && air -c .air.toml"]
