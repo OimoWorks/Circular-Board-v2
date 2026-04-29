@@ -41,6 +41,25 @@ services:
       - ./backend:/app
       - go_pkg_cache:/root/go/pkg
 
+  # テスト専用DB（ポート 5433）
+  db_test:
+    image: postgres:16-alpine
+    container_name: cb_db_test
+    environment:
+      POSTGRES_DB: circular_board_test
+      POSTGRES_USER: cbuser
+      POSTGRES_PASSWORD: cbpassword
+    ports:
+      - "5433:5432"
+    volumes:
+      - postgres_test_data:/var/lib/postgresql/data
+      - ./migrations:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U cbuser -d circular_board_test"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
   frontend:
     build:
       context: ./frontend
@@ -53,4 +72,5 @@ services:
 
 volumes:
   postgres_data:
+  postgres_test_data:
   go_pkg_cache:
