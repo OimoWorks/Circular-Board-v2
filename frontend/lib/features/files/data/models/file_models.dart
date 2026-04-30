@@ -22,15 +22,15 @@ class FileItem {
   });
 
   factory FileItem.fromJson(Map<String, dynamic> json) => FileItem(
-        id: json['id'] as String,
-        associationId: json['association_id'] as String,
-        year: json['year'] as int,
-        month: json['month'] as int,
-        filename: json['filename'] as String,
-        fileSize: json['file_size'] as int,
-        contentType: json['content_type'] as String,
-        uploadedBy: json['uploaded_by'] as String,
-        createdAt: DateTime.parse(json['created_at'] as String),
+        id: (json['id'] as String?) ?? '',
+        associationId: (json['association_id'] as String?) ?? '',
+        year: (json['year'] as num).toInt(),
+        month: (json['month'] as num).toInt(),
+        filename: (json['filename'] as String?) ?? '',
+        fileSize: (json['file_size'] as num?)?.toInt() ?? 0,
+        contentType: (json['content_type'] as String?) ?? 'application/octet-stream',
+        uploadedBy: (json['uploaded_by'] as String?) ?? '',
+        createdAt: DateTime.parse((json['created_at'] as String?) ?? DateTime.now().toIso8601String()),
       );
 
   bool get isPdf => contentType == 'application/pdf' ||
