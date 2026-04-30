@@ -19,6 +19,7 @@ import (
 	"github.com/oimoworks/circular-board-v2/backend/internal/auth"
 	"github.com/oimoworks/circular-board-v2/backend/internal/config"
 	"github.com/oimoworks/circular-board-v2/backend/internal/database"
+	"github.com/oimoworks/circular-board-v2/backend/internal/files"
 )
 
 func main() {
@@ -37,9 +38,15 @@ func main() {
 		seedDevData(ctx, db)
 	}
 
+	// Auth
 	authRepo := auth.NewRepository(db)
 	authSvc := auth.NewService(authRepo, cfg.JWT)
 	authHandler := auth.NewHandler(authSvc)
+
+	// Files
+	fileRepo := files.NewRepository(db)
+	fileSvc := files.NewService(fileRepo, cfg.Upload.Dir, cfg.Upload.MaxFileSize)
+	fileHandler := files.NewHandler(fileSvc)
 
 	r := chi.NewRouter()
 	r.Use(middleware.RequestID)
@@ -54,6 +61,7 @@ func main() {
 	})
 
 	r.Route("/api/v1", func(r chi.Router) {
+		// 認証エンドポイント（一部は認証不要）
 		r.Route("/auth", func(r chi.Router) {
 			r.Post("/login", authHandler.Login)
 			r.Post("/refresh", authHandler.Refresh)
@@ -64,13 +72,22 @@ func main() {
 				r.Get("/me", authHandler.Me)
 			})
 		})
+
+		// ファイル管理（全エンドポイント認証必須）
+		r.Route("/files", func(r chi.Router) {
+			r.Use(authSvc.Middleware)
+			r.Get("/", fileHandler.List)
+			r.Get("/{id}", fileHandler.Download)
+			r.With(auth.AdminOnly).Post("/", fileHandler.Upload)
+			r.With(auth.AdminOnly).Delete("/{id}", fileHandler.Delete)
+		})
 	})
 
 	srv := &http.Server{
 		Addr:         ":" + cfg.Server.Port,
 		Handler:      r,
-		ReadTimeout:  15 * time.Second,
-		WriteTimeout: 15 * time.Second,
+		ReadTimeout:  30 * time.Second, // ファイルアップロードを考慮して延長
+		WriteTimeout: 60 * time.Second, // ファイルダウンロードを考慮して延長
 		IdleTimeout:  60 * time.Second,
 	}
 
@@ -94,7 +111,6 @@ func main() {
 	log.Println("サーバー停止")
 }
 
-// seedDevData は開発環境初回起動時にテスト用データを投入する
 func seedDevData(ctx context.Context, db *pgxpool.Pool) {
 	var count int
 	if err := db.QueryRow(ctx, "SELECT COUNT(*) FROM associations WHERE deleted_at IS NULL").Scan(&count); err != nil || count > 0 {
@@ -112,11 +128,10 @@ func seedDevData(ctx context.Context, db *pgxpool.Pool) {
 	}
 
 	hash, _ := bcrypt.GenerateFromPassword([]byte("Admin1234!"), bcrypt.DefaultCost)
-	_, err = db.Exec(ctx,
+	if _, err = db.Exec(ctx,
 		"INSERT INTO users (association_id, email, username, password_hash, role) VALUES ($1,$2,$3,$4,$5)",
 		assocID, "admin@example.com", "管理者", string(hash), auth.RoleAdmin,
-	)
-	if err != nil {
+	); err != nil {
 		log.Printf("[seed] 管理者ユーザー作成失敗: %v", err)
 		return
 	}

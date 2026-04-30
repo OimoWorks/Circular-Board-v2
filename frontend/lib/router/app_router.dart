@@ -4,6 +4,8 @@ import 'package:go_router/go_router.dart';
 
 import 'package:circular_board/features/auth/providers/auth_provider.dart';
 import 'package:circular_board/features/auth/screens/login_screen.dart';
+import 'package:circular_board/features/files/screens/file_list_screen.dart';
+import 'package:circular_board/features/files/screens/file_preview_screen.dart';
 
 final appRouterProvider = Provider<GoRouter>((ref) {
   final authState = ref.watch(authProvider);
@@ -28,11 +30,20 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         path: '/home',
         builder: (_, __) => const _HomeScreen(),
       ),
+      GoRoute(
+        path: '/files',
+        builder: (_, __) => const FileListScreen(),
+      ),
+      GoRoute(
+        path: '/files/:id',
+        builder: (_, state) =>
+            FilePreviewScreen(fileId: state.pathParameters['id']!),
+      ),
     ],
   );
 });
 
-/// ホーム画面（他モジュール実装まで仮置き）
+/// ホーム画面（ファイル管理へのナビゲーション付き）
 class _HomeScreen extends ConsumerWidget {
   const _HomeScreen();
 
@@ -68,6 +79,12 @@ class _HomeScreen extends ConsumerWidget {
                     Theme.of(context).colorScheme.primaryContainer,
               ),
             ],
+            const SizedBox(height: 32),
+            ElevatedButton.icon(
+              icon: const Icon(Icons.folder_open),
+              label: const Text('ファイル管理'),
+              onPressed: () => context.push('/files'),
+            ),
           ],
         ),
       ),

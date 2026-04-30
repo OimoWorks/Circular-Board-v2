@@ -10,6 +10,12 @@ type Config struct {
 	Database DatabaseConfig
 	JWT      JWTConfig
 	Server   ServerConfig
+	Upload   UploadConfig
+}
+
+type UploadConfig struct {
+	Dir         string
+	MaxFileSize int64 // bytes
 }
 
 type DatabaseConfig struct {
@@ -56,6 +62,10 @@ func Load() *Config {
 		},
 		Server: ServerConfig{
 			Port: getEnv("SERVER_PORT", "8080"),
+		},
+		Upload: UploadConfig{
+			Dir:         getEnv("UPLOAD_DIR", "/app/uploads"),
+			MaxFileSize: 50 * 1024 * 1024, // 50MB
 		},
 	}
 }

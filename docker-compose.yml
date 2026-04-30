@@ -40,6 +40,7 @@ services:
     volumes:
       - ./backend:/app
       - go_pkg_cache:/root/go/pkg
+      - uploads_data:/app/uploads
 
   # テスト専用DB（ポート 5433）
   db_test:
@@ -74,3 +75,4 @@ volumes:
   postgres_data:
   postgres_test_data:
   go_pkg_cache:
+  uploads_data:

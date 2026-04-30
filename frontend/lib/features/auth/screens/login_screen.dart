@@ -63,7 +63,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
         title: const Text('回覧板'),
         actions: [
           Tooltip(
-            message: isSenior ? '通常モードに切替' : 'シニアモードに切替',
+            message: isSenior ? '通常モードに切替' : 'かんたんモードに切替',
             child: IconButton(
               icon: Icon(Icons.accessibility_new, size: iconSize),
               onPressed: () =>
@@ -101,7 +101,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                     Center(
                       child: Chip(
                         avatar: const Icon(Icons.accessibility_new, size: 16),
-                        label: const Text('シニアモード'),
+                        label: const Text('かんたんモード'),
                         backgroundColor: Theme.of(context)
                             .colorScheme
                             .primaryContainer,
